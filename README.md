@@ -199,35 +199,60 @@ restore_rom("/sdcard/clockworkmod/backup/stock");
 
 ## ドライバー類の入手先
 
-このリポジトリには、ドライバー類を**含めていません**。参考になる場所をまとめます（2026年12月に確認）。
+このリポジトリには、ドライバー類を**含めていません**。リンクが切れても探せるように、2026年12月時点のファイル名も載せておきます。
 
 ### PC用のUSBドライバー（Windows）
 
-| 参照先 | 内容 |
+LG製スマートフォン共通の「LG United Mobile Driver」です。**Windows 11 で動作を確認したファイルは次のとおりです。**
+
+| 項目 | 内容 |
 |---|---|
-| [LG: Mobile Phone Drivers and Software Downloads](https://www.lg.com/us/support/help-library/lg-mobile-phone-drivers-and-software-downloads--20150179827560) | LG公式（英語）。LG製スマートフォン共通のドライバーの案内 |
-| [ドコモ: L-04C ソフトウェア更新手順（PDF）](https://www.docomo.ne.jp/binary/pdf/support/product_update/l04c/l04c_software.pdf) | USBドライバーの入れ方の説明。PDFに載っているLGの配布ページは、今も使えるか確認できていません |
+| ファイル名 | `LGMobileDriver_WHQL_Ver_4.8.0.exe` |
+| サイズ | 20,211,408 バイト |
+| SHA-256 | `2b0b3dadbd35fe4cbd15b262196b082e561c8587d40d97e0fae3789d1777afe8` |
+| デジタル署名 | LG Electronics Inc.（有効） |
+| 入手先 | [oemdrivers.com: LG United Mobile Driver](https://oemdrivers.com/phone-lg-united-mobile-driver)（非公式の再配布サイト） |
+
+- LG公式の配布ページは見つかりませんでした。再配布サイトから入手する場合は、**実行する前に SHA-256 と署名を確認してください。**
+- 同じページに、旧版の `LGMobileDriver_WHQL_Ver_4.5.0.exe` などもあります（未確認）。
+- 発売当時の入れ方は、[ドコモのソフトウェア更新手順（PDF）](https://www.docomo.ne.jp/binary/pdf/support/product_update/l04c/l04c_software.pdf)に載っています。
+
+PowerShell での確認方法です。
+
+```
+Get-FileHash .\LGMobileDriver_WHQL_Ver_4.8.0.exe
+Get-AuthenticodeSignature .\LGMobileDriver_WHQL_Ver_4.8.0.exe | Format-List Status, SignerCertificate
+```
 
 ### 端末側のドライバー（ROM に組み込むファイル）
 
-**元の場所は、純正の L-04C の `/system` の中です。** 手順3の `add_blobs.py` が取り出します。
+**元の場所は、純正の L-04C（Android 2.2.2 / FRG83G）の `/system` の中です。** 手順3の `add_blobs.py` が取り出します。
 
-| 種類 | 純正の端末での場所 |
+| 参照先 | 主なファイル | 内容 |
+|---|---|---|
+| [extract-files.sh](https://github.com/y10g/android_device_lge_elini/blob/21faaafcd0c92867b7846b3720b5070015710f03/extract-files.sh) | `extract-files.sh` | y10g さんの取り出しスクリプト。各ファイルの用途の参考になります |
+| [prebuilt/](https://github.com/y10g/android_device_lge_elini/tree/21faaafcd0c92867b7846b3720b5070015710f03/prebuilt) | `liboemcamera.so`、`kernel` | 同じリポジトリのビルド済みファイル。カメラ用のファイルはここから取得します |
+| [elini_kernel](https://github.com/y10g/elini_kernel) | `arch/arm/mach-msm/lge/board-elini-*.c` | カーネルのソース。スライド検出など、機種固有の設定が入っています |
+
+<details>
+<summary>組み込むファイルの一覧（76個）</summary>
+
+| 種類 | 純正の端末での場所とファイル名 |
 |---|---|
-| 画面・3D（Adreno 200） | `/system/lib/egl/`、`/system/lib/hw/gralloc.*.so`、`/system/lib/libgsl.so`、`/system/etc/firmware/yamato_*.fw` |
-| Wi-Fi（Broadcom） | `/system/etc/wl/` |
-| Bluetooth（Broadcom） | `/system/bin/BCM4325D1_004.002.004.0262.0279.hcd` |
-| センサー・ライト | `/system/lib/hw/sensors.elini.so`、`/system/lib/hw/lights.elini.so`、`/system/bin/ami304d` |
+| 画面・3D（Adreno 200） | `/system/etc/firmware/yamato_pfp.fw`<br>`/system/etc/firmware/yamato_pm4.fw`<br>`/system/lib/egl/egl.cfg`<br>`/system/lib/egl/libEGL_adreno200.so`<br>`/system/lib/egl/libGLESv1_CM_adreno200.so`<br>`/system/lib/egl/libGLESv2_adreno200.so`<br>`/system/lib/egl/libq3dtools_adreno200.so`<br>`/system/lib/hw/gralloc.default.so`<br>`/system/lib/hw/gralloc.elini.so`<br>`/system/lib/libgsl.so`<br>`/system/lib/liblgosp-hal.so` |
+| Wi-Fi（Broadcom） | `/system/etc/wl/nvram.txt`<br>`/system/etc/wl/rtecdc-apsta.bin`<br>`/system/etc/wl/rtecdc-mfgtest.bin`<br>`/system/etc/wl/rtecdc.bin`<br>`/system/lib/libbcmwl.so` |
+| Bluetooth（Broadcom） | `/system/bin/BCM4325D1_004.002.004.0262.0279.hcd`<br>`/system/lib/liba2dp.so` |
+| センサー・ライト | `/system/bin/ami304d`<br>`/system/lib/hw/lights.elini.so`<br>`/system/lib/hw/sensors.elini.so` |
 | タッチパネル | `/system/etc/MELFAS_FIRM.bin` |
-| 動画・音声 | `/system/lib/libOmx*.so`、`/system/lib/libmm*.so` など |
+| カメラ | `/system/lib/libmmipl.so`<br>`/system/lib/libmmjpeg.so`<br>`/system/lib/liboemcamera.so` |
+| 動画・音声 | `/system/lib/libOmxAacDec.so`<br>`/system/lib/libOmxAacEnc.so`<br>`/system/lib/libOmxAdpcmDec.so`<br>`/system/lib/libOmxAmrDec.so`<br>`/system/lib/libOmxAmrEnc.so`<br>`/system/lib/libOmxAmrRtpDec.so`<br>`/system/lib/libOmxAmrwbDec.so`<br>`/system/lib/libOmxCore.so`<br>`/system/lib/libOmxEvrcDec.so`<br>`/system/lib/libOmxEvrcEnc.so`<br>`/system/lib/libOmxH264Dec.so`<br>`/system/lib/libOmxMp3Dec.so`<br>`/system/lib/libOmxMpeg4Dec.so`<br>`/system/lib/libOmxQcelp13Enc.so`<br>`/system/lib/libOmxQcelpDec.so`<br>`/system/lib/libOmxVidEnc.so`<br>`/system/lib/libOmxWmaDec.so`<br>`/system/lib/libOmxWmvDec.so`<br>`/system/lib/libaudioeq.so`<br>`/system/lib/libmm-adspsvc.so`<br>`/system/lib/libqcomm_omx.so`<br>`/system/lib/libsnd.so` |
+| 通信・その他（多くはモデム用） | `/system/lib/libauth.so`<br>`/system/lib/libcm.so`<br>`/system/lib/libcommondefs.so`<br>`/system/lib/libdiag.so`<br>`/system/lib/libdll.so`<br>`/system/lib/libdsm.so`<br>`/system/lib/libdss.so`<br>`/system/lib/libdsutils.so`<br>`/system/lib/libgsdi_exp.so`<br>`/system/lib/libgstk_exp.so`<br>`/system/lib/liblgdrm.so`<br>`/system/lib/liblgdrmwbxml.so`<br>`/system/lib/liblgeat.so`<br>`/system/lib/liblgerft.so`<br>`/system/lib/libloc-rpc.so`<br>`/system/lib/libloc.so`<br>`/system/lib/libmmgsdilib.so`<br>`/system/lib/libnetmgr.so`<br>`/system/lib/libnv.so`<br>`/system/lib/liboem_rapi.so`<br>`/system/lib/liboncrpc.so`<br>`/system/lib/libpbmlib.so`<br>`/system/lib/libqmi.so`<br>`/system/lib/libqueue.so`<br>`/system/lib/libril-qc-1.so`<br>`/system/lib/libril-qcril-hook-oem.so`<br>`/system/lib/libril.so`<br>`/system/lib/libwms.so`<br>`/system/lib/libwmsts.so` |
 
-全ファイルの一覧は [tools/vendor_files.txt](tools/vendor_files.txt)、確認用のハッシュは [tools/blobs.json](tools/blobs.json) にあります。
+`/system/lib/liboemcamera.so` だけは、純正のものではなく、上の `prebuilt/` のものを使います。
 
-| 参照先 | 内容 |
-|---|---|
-| [extract-files.sh](https://github.com/y10g/android_device_lge_elini/blob/21faaafcd0c92867b7846b3720b5070015710f03/extract-files.sh) | y10g さんの取り出しスクリプト。どのファイルが何に使われるかの参考になります |
-| [prebuilt/](https://github.com/y10g/android_device_lge_elini/tree/21faaafcd0c92867b7846b3720b5070015710f03/prebuilt) | 同じリポジトリのビルド済みファイル。カメラ用の `liboemcamera.so` と、カーネルがあります |
-| [elini_kernel](https://github.com/y10g/elini_kernel) | カーネルのソース。タッチパネルやスライド検出など、カーネル側のドライバーが入っています |
+</details>
+
+確認用のハッシュは [tools/blobs.json](tools/blobs.json) にあります。
 
 ## ビルド
 
