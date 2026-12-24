@@ -1,0 +1,308 @@
+[
+ {
+  "path": "system/bin/ami304d",
+  "sha256": "ba234a5ac6560ca5f453bd274a4dd747c3c5b2fa0d4f37dad207cd380953a1a9"
+ },
+ {
+  "path": "system/etc/MELFAS_FIRM.bin",
+  "sha256": "be13590af14f8f7ce70f8d476618ec30e6f6fab7c2511426b7a5348365087b35"
+ },
+ {
+  "path": "system/etc/firmware/BCM4325D1_004.002.004.0262.0279.hcd",
+  "sha256": "cd6349f50a2ab6b22eae48442098a64c1472037b38cf5b5a2673cf982ed03f0d",
+  "from": "system/bin/BCM4325D1_004.002.004.0262.0279.hcd"
+ },
+ {
+  "path": "system/etc/firmware/yamato_pfp.fw",
+  "sha256": "c8a10673b809f6eeec2d831042530e21f228dbcc34ba01d4fd2fbc7035a1bd92"
+ },
+ {
+  "path": "system/etc/firmware/yamato_pm4.fw",
+  "sha256": "80b909c156b7961c3fcb76292eda50c496dbae18a5ef00114e606cbbf70c92c2"
+ },
+ {
+  "path": "system/etc/wl/nvram.txt",
+  "sha256": "9c1fc86400a227ab917f9cb96d73001ea1846fac39008fe00d0c69879d0936d7"
+ },
+ {
+  "path": "system/etc/wl/rtecdc-apsta.bin",
+  "sha256": "de785c3b5756f59c8ef563d8d704c818bc90d6b679b3f80c32c4244d1248218f"
+ },
+ {
+  "path": "system/etc/wl/rtecdc-mfgtest.bin",
+  "sha256": "fa62eb3a9da5484dd0312305e61e6e6aec1742d9f7dc81ab7741bda5f4b42585"
+ },
+ {
+  "path": "system/etc/wl/rtecdc.bin",
+  "sha256": "57bb6b82a962a958e63ef7cf155972ead64d6f3e8dff291bc66f896d5e2b4e0d"
+ },
+ {
+  "path": "system/lib/egl/egl.cfg",
+  "sha256": "6167a75bbf0c1aaaa940c8b99438a8849ff8b2e45740525de4200079641f64ca"
+ },
+ {
+  "path": "system/lib/egl/libEGL_adreno200.so",
+  "sha256": "9e82b3608971c87587fb1fd01186a78caa6ee125d4b01ed3b3968b6dbbe90a3e"
+ },
+ {
+  "path": "system/lib/egl/libGLESv1_CM_adreno200.so",
+  "sha256": "e8932c35096aa9fbca2f77ed39bf375ee3e7b869f85cd631a05a723e8283d533"
+ },
+ {
+  "path": "system/lib/egl/libGLESv2_adreno200.so",
+  "sha256": "db599122ccb7f75e25d589ad78fd10b0b7fef1c8b9de2efbb3d726e3a04daa34"
+ },
+ {
+  "path": "system/lib/egl/libq3dtools_adreno200.so",
+  "sha256": "75211c89d933083e9ad253a92b17471e1f8dc2c5db193a921a47ce79f6dada6e"
+ },
+ {
+  "path": "system/lib/hw/gralloc.default.so",
+  "sha256": "867ea5f70c5a1a82de03d8411483e744ec3c074818be5ef9baf1cc2d1b2efa7d"
+ },
+ {
+  "path": "system/lib/hw/gralloc.elini.so",
+  "sha256": "ea64f2903419294548ea05f9bbbbd4479d9e1ca50bbfc0c4f94293e0271f9e12"
+ },
+ {
+  "path": "system/lib/hw/lights.elini.so",
+  "sha256": "cf12e71e6c1ff345de3aea1e9f4e5db747de64bac27f03aff0a70c746a37df9a"
+ },
+ {
+  "path": "system/lib/hw/sensors.elini.so",
+  "sha256": "010525d2b20b90b27a4eab38ef09158c0cc523634afb5da19b845703fdb02ceb"
+ },
+ {
+  "path": "system/lib/libOmxAacDec.so",
+  "sha256": "091e4ff5d2b7573415979aed35963d47ccf17188a41ebb1582352321d3846b95"
+ },
+ {
+  "path": "system/lib/libOmxAacEnc.so",
+  "sha256": "18bd9fab8cb5451308ad886be3e4b619974a8b94df8b3a35a5380616be6eced2"
+ },
+ {
+  "path": "system/lib/libOmxAdpcmDec.so",
+  "sha256": "0161d5bbe4e116964b9335063789b5f866b6557d8ed929232bef207cfb1ebbc9"
+ },
+ {
+  "path": "system/lib/libOmxAmrDec.so",
+  "sha256": "f1968b9918e1f71cd80056d69901fd058a3994cd620601e0d65924d6e8e9f5bb"
+ },
+ {
+  "path": "system/lib/libOmxAmrEnc.so",
+  "sha256": "3f76fad20c089320638e3fc87e43b0be2c0ac7e00efde1d8915a41bcf43a5dbe"
+ },
+ {
+  "path": "system/lib/libOmxAmrRtpDec.so",
+  "sha256": "1fb26c72ed4f8472f5d615e5d1bdc9b62d7f5efbb7033dade724166043cce3a9"
+ },
+ {
+  "path": "system/lib/libOmxAmrwbDec.so",
+  "sha256": "4b332ec55595a60c42a27e9cd921381a00fe9e7d8f1173e0f92c6a8c000992a6"
+ },
+ {
+  "path": "system/lib/libOmxCore.so",
+  "sha256": "141c38edf7cad0b6184e87e88e98f1a3fba04991ca382330ed65ebc8f6112b71"
+ },
+ {
+  "path": "system/lib/libOmxEvrcDec.so",
+  "sha256": "853e7c81f64b6c97693d95692f82a42d993770043cacd866964f83d88e30e562"
+ },
+ {
+  "path": "system/lib/libOmxEvrcEnc.so",
+  "sha256": "18cd6da81cf384b59e40ba43fc65ead7d98bdb83e606c97996d84fc561ed2d3e"
+ },
+ {
+  "path": "system/lib/libOmxH264Dec.so",
+  "sha256": "8aa18cd03cca48ea5b977a80859702da6cd1295d2a1ec583eb4651a28456474d"
+ },
+ {
+  "path": "system/lib/libOmxMp3Dec.so",
+  "sha256": "a9f58af6cdf7de3d43c3f98cf39b5bfd10067992252f5ab3c940413a52a129fc"
+ },
+ {
+  "path": "system/lib/libOmxMpeg4Dec.so",
+  "sha256": "5cad804976a5869a4681b05ec71be19270fc3cb1e682723567d0ba4b88119162"
+ },
+ {
+  "path": "system/lib/libOmxQcelp13Enc.so",
+  "sha256": "f04f30a6dc6e6a9ce7da7d8167ae4e9585a9bfbfa86bfd3fab3500fb3be97e92"
+ },
+ {
+  "path": "system/lib/libOmxQcelpDec.so",
+  "sha256": "1df17cc8ec57b6214dd78694a0f3bff0695183f5569762ec0b8a447cd04643b0"
+ },
+ {
+  "path": "system/lib/libOmxVidEnc.so",
+  "sha256": "e08281a78b6c01c204a57b0d5f6c98f6619980dbad708633130d67f7c973e829"
+ },
+ {
+  "path": "system/lib/libOmxWmaDec.so",
+  "sha256": "21826e96573e8be432e043ea07cc1c74159799efa185742a272f633d6bd75102"
+ },
+ {
+  "path": "system/lib/libOmxWmvDec.so",
+  "sha256": "d00808cee396fd7212454f395648a88e30245f6f65813b00fdcb23e564130729"
+ },
+ {
+  "path": "system/lib/liba2dp.so",
+  "sha256": "562af91fb5706846e4d9feb1c47fd1ce19f07c6f61a462d0aacd2a6e874c0fdb"
+ },
+ {
+  "path": "system/lib/libaudioeq.so",
+  "sha256": "5b06b32b61d7a310deaf8c843ce3cab16743bec9159d675aa5082b9217dc287c"
+ },
+ {
+  "path": "system/lib/libauth.so",
+  "sha256": "4ea3c99f41911bc38812d10c37e312e8fa5488f51376fb745b5165119d48cfd0"
+ },
+ {
+  "path": "system/lib/libbcmwl.so",
+  "sha256": "e11cd429232cff9500bca33d4497049f94f26f08cc191d933459b586d7f56f80"
+ },
+ {
+  "path": "system/lib/libcm.so",
+  "sha256": "1622a563c4697b8c02445c024f93142acd21a6c7e4b9b2cb873cb0ebb98667d9"
+ },
+ {
+  "path": "system/lib/libcommondefs.so",
+  "sha256": "3a298a4751cbc06c5e2b9ecfc01c9772677304a55dbfc566576cdd4a5208609f"
+ },
+ {
+  "path": "system/lib/libdiag.so",
+  "sha256": "cf769e64325184bc0d814744816171aa9cd1b69b139d3a2c72611b7e02b13beb"
+ },
+ {
+  "path": "system/lib/libdll.so",
+  "sha256": "0f4c3866e9f1964d60309ee35fe279f3171f65de58d0dc2f946c6f08d9f34189"
+ },
+ {
+  "path": "system/lib/libdsm.so",
+  "sha256": "c27dc71b26f0d838510fcadc66738d57dcdcc74399015ae4d3df18480eb6013a"
+ },
+ {
+  "path": "system/lib/libdss.so",
+  "sha256": "3141cf5cd1adbc75151c01be5d8db69e67c0f4025ae3c8ac88a441d326128758"
+ },
+ {
+  "path": "system/lib/libdsutils.so",
+  "sha256": "eca34eb536fe0993a4f6697288ac232ae97b8e4812dac131ada1e12fedccda30"
+ },
+ {
+  "path": "system/lib/libgsdi_exp.so",
+  "sha256": "16d0f4b827446a3ec3798e0e69e96078d7fcb3b69014ed583efc66db95a0e197"
+ },
+ {
+  "path": "system/lib/libgsl.so",
+  "sha256": "2cac856ff4ed4eb1a956db1a54021fdc832231c291a8f8ca2b7ae4c402fe4b47"
+ },
+ {
+  "path": "system/lib/libgstk_exp.so",
+  "sha256": "82dc598ad3249d6ac390a1080cb02fdd1f3d05775dad22fbbfd31f4e2cef67d4"
+ },
+ {
+  "path": "system/lib/liblgdrm.so",
+  "sha256": "0518aecd4e1f59eafe583db4cac49ee5d93b9c0c6fa8d6ec1f62252e48a22983"
+ },
+ {
+  "path": "system/lib/liblgdrmwbxml.so",
+  "sha256": "1b4632ca38482330b419ebe7add4153f0b8074e91e290ac3004d8ceedf6bea50"
+ },
+ {
+  "path": "system/lib/liblgeat.so",
+  "sha256": "de1cdbe594cc8c8c52936bb08d8a2b7e479c698e7a78f166410fd21e5fc4683f"
+ },
+ {
+  "path": "system/lib/liblgerft.so",
+  "sha256": "ea6203f23722937dd7f54c62ed7aba070d1199c59048507cc90f83337f06cd63"
+ },
+ {
+  "path": "system/lib/liblgosp-hal.so",
+  "sha256": "95a3f05834df69a0ce9634c58668c6a5f517491b4fea41f42c60d1b699eca038"
+ },
+ {
+  "path": "system/lib/libloc-rpc.so",
+  "sha256": "c6f9acfc273886ae712f9947d475bcb1d9d3766f582446a63293949bbc8e01eb"
+ },
+ {
+  "path": "system/lib/libloc.so",
+  "sha256": "6b920bfb7f5f2abd676a999652ddb31d4cc470c3e4fb27e8f3dbb9280cd80e4d"
+ },
+ {
+  "path": "system/lib/libmm-adspsvc.so",
+  "sha256": "6e94e85b7c452a1ed8419fd045a58582ce4c85b8a749eb37e3f3e7892246baa7"
+ },
+ {
+  "path": "system/lib/libmmgsdilib.so",
+  "sha256": "c3bd1bdd1950d9a54b29f0484e7a06d3b2c66f4fdbf93a7f50ddec3a3b487c06"
+ },
+ {
+  "path": "system/lib/libmmipl.so",
+  "sha256": "bef89be997108f0bda3f2b83f44826059a9a51e4220de1f401a7221bbf12950d"
+ },
+ {
+  "path": "system/lib/libmmjpeg.so",
+  "sha256": "e4177bb51d7b65fd7e262fc3bad0630dd9a12d2cc66783d1279ab40689679931"
+ },
+ {
+  "path": "system/lib/libnetmgr.so",
+  "sha256": "bd1e46486e75cf867884ec7e0144a4a38c78d08b57b48af57c5d3eae53152fae"
+ },
+ {
+  "path": "system/lib/libnv.so",
+  "sha256": "cd1f638660ccbc60944731dc4c1cfcd145508113cf62ae2efa0fe773524273eb"
+ },
+ {
+  "path": "system/lib/liboem_rapi.so",
+  "sha256": "3324b277d1087ee02335f6d5f15918f40661340f8e731ff98215438847c1d4bf"
+ },
+ {
+  "path": "system/lib/liboemcamera.so",
+  "sha256": "6289ee3a8cafb733562176902e94fb539009c9df3c72a1f80e5794b25d29a774",
+  "url": "https://raw.githubusercontent.com/y10g/android_device_lge_elini/21faaafcd0c92867b7846b3720b5070015710f03/prebuilt/liboemcamera.so"
+ },
+ {
+  "path": "system/lib/liboncrpc.so",
+  "sha256": "d840b308d1d970f73d9fdcc3ebbdca6befe709169bc2c2098601780e018d94ad"
+ },
+ {
+  "path": "system/lib/libpbmlib.so",
+  "sha256": "10591b6c4b1a11e83c04840f58a978b22e6d47582936f6d0bf12950b7da3f531"
+ },
+ {
+  "path": "system/lib/libqcomm_omx.so",
+  "sha256": "ce3592eeca75ef3f72d442afd4633e57ca5bc17ee0758d48c2a04d52454a9f69"
+ },
+ {
+  "path": "system/lib/libqmi.so",
+  "sha256": "c7d840c50d3122278cb99567872f2d911fd6e61e29a71bb9e79ca041eed9d9a2"
+ },
+ {
+  "path": "system/lib/libqueue.so",
+  "sha256": "587f77a31bf8afc984bb9b6dd36bfae7a06c5cdc581bc87ee9fb31cd0e53b4e8"
+ },
+ {
+  "path": "system/lib/libril-qc-1.so",
+  "sha256": "6517346e827311fe4c07ee949eec8510fb7f29fe143df03f11a83cd626517c03"
+ },
+ {
+  "path": "system/lib/libril-qcril-hook-oem.so",
+  "sha256": "375ed8e9fea3affdb0c6847f34234687b50d7de0fd5c78359cff66b8db8f2ada"
+ },
+ {
+  "path": "system/lib/libril.so",
+  "sha256": "dc362b2a8a575626fe88586b01f3234961f47fc74778d40149fc4af34f34e7ce"
+ },
+ {
+  "path": "system/lib/libsnd.so",
+  "sha256": "e29a0c2b3ac89fc9008047cc1633651c22318af788ed7405cbd363da85425c31"
+ },
+ {
+  "path": "system/lib/libwms.so",
+  "sha256": "f4d572200a2a6471a9eeeb866d0b44059d3d36613fcd437d25bdd172f0bd7d59"
+ },
+ {
+  "path": "system/lib/libwmsts.so",
+  "sha256": "8d644f1c7af47c51ab3a3990c8070ff121ce41062d5a7f3144782607bc75037d"
+ }
+]

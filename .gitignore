@@ -1,0 +1,9 @@
+*.zip
+!rom/*-noblobs.zip
+*.img
+proprietary/
+*_key
+*_key.pub
+known_hosts
+out/
+__pycache__/

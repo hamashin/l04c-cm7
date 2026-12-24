@@ -1,0 +1,13 @@
+diff --git a/vm/native/dalvik_system_Zygote.c b/vm/native/dalvik_system_Zygote.c
+index 30b5473..844f5f1 100644
+--- a/vm/native/dalvik_system_Zygote.c
++++ b/vm/native/dalvik_system_Zygote.c
+@@ -29,6 +29,8 @@
+ #include <sys/resource.h>
+ #endif
+ #include <sys/types.h>
++#include <sys/time.h>
++#include <sys/resource.h>
+ #include <sys/wait.h>
+ #include <grp.h>
+ #include <errno.h>

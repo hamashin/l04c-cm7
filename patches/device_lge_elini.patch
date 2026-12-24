@@ -1,0 +1,159 @@
+diff --git a/elini.mk b/elini.mk
+index 33b85ed..92b8302 100644
+--- a/elini.mk
++++ b/elini.mk
+@@ -15,10 +15,7 @@ PRODUCT_PACKAGES += \
+     libOmxCore \
+     libOmxVidEnc \
+     com.android.future.usb.accessory \
+-    LiveWallpapers \
+-    LiveWallpapersPicker \
+     OpenWnn \
+-    VoiceDialer \
+     libWnnEngDic \
+     libWnnJpnDic \
+     libwnndict \
+@@ -49,10 +46,7 @@ PRODUCT_COPY_FILES += \
+     device/lge/elini/files/init.qcom.rc:root/init.qcom.rc \
+     device/lge/elini/files/initlogo.rle:root/initlogo.rle \
+ 
+-#GPS
+-#FIXME: remove blob, we should build some how
+-PRODUCT_COPY_FILES += \
+-    device/lge/elini/prebuilt/gps.default.so:system/lib/hw/gps.default.so \
++# GPS removed
+ 
+ #BT init
+ #FIXME: BT init workaround
+diff --git a/files/etc/clocksync b/files/etc/clocksync
+new file mode 100644
+index 0000000..9b2964c
+--- /dev/null
++++ b/files/etc/clocksync
+@@ -0,0 +1,15 @@
++#!/system/bin/sh
++B=/system/xbin/busybox
++i=0
++while [ $i -lt 120 ]; do
++  L=`$B printf 'HEAD / HTTP/1.0\r\nHost: www.google.com\r\n\r\n' | /system/xbin/nc -w 10 www.google.com 80 | $B grep -i '^Date:' | $B tr -d '\r'`
++  if [ -n "$L" ]; then
++    # Date: Thu, 24 Dec 2026 21:01:14 GMT -> 20261224.210114
++    D=`echo "$L" | $B awk '{ m=(index("JanFebMarAprMayJunJulAugSepOctNovDec",$4)+2)/3; gsub(":","",$6); printf "%s%02d%02d.%s",$5,m,$3,$6 }'`
++    TZ=UTC /system/bin/date -s $D
++    log -t clocksync "set to $D UTC"
++    exit 0
++  fi
++  sleep 10
++  i=$(($i+1))
++done
+diff --git a/files/etc/init.d/90sshd b/files/etc/init.d/90sshd
+new file mode 100644
+index 0000000..b85a3ca
+--- /dev/null
++++ b/files/etc/init.d/90sshd
+@@ -0,0 +1,14 @@
++#!/system/bin/sh
++# Start dropbear only when a public key is registered. Password login is always off (-s).
++D=/data/dropbear
++[ -d $D ] || { mkdir $D; mkdir $D/.ssh; }
++chown 0.0 $D $D/.ssh
++chmod 700 $D
++chmod 700 $D/.ssh
++[ -f $D/dropbear_rsa_host_key ] || dropbearkey -t rsa -s 2048 -f $D/dropbear_rsa_host_key
++if [ -s $D/.ssh/authorized_keys ]; then
++  chown 0.0 $D/.ssh/authorized_keys
++  chmod 600 $D/.ssh/authorized_keys
++  dropbear -s -g -r $D/dropbear_rsa_host_key -p 22
++  log -t sshd "dropbear started"
++fi
+diff --git a/files/etc/init.d/91clock b/files/etc/init.d/91clock
+new file mode 100644
+index 0000000..5e09ca8
+--- /dev/null
++++ b/files/etc/init.d/91clock
+@@ -0,0 +1,3 @@
++#!/system/bin/sh
++# The hardware clock cannot be trusted. Once Wi-Fi is up, set the clock from an HTTP Date header.
++/system/bin/sh /system/bin/clocksync </dev/null >/dev/null 2>&1 &
+diff --git a/files/etc/init.d/92slide b/files/etc/init.d/92slide
+new file mode 100644
+index 0000000..df4e1b9
+--- /dev/null
++++ b/files/etc/init.d/92slide
+@@ -0,0 +1,4 @@
++#!/system/bin/sh
++# Tell Android when the phone was started with the slide keyboard open.
++# This must be a separate process with no open output, or it blocks the boot.
++/system/bin/sh /system/bin/slidesync </dev/null >/dev/null 2>&1 &
+diff --git a/files/etc/slidesync b/files/etc/slidesync
+new file mode 100644
+index 0000000..50f6ef7
+--- /dev/null
++++ b/files/etc/slidesync
+@@ -0,0 +1,22 @@
++#!/system/bin/sh
++# If the phone boots with the slide keyboard open, Android thinks it is closed: it asks for the
++# switch before the input devices are ready, and the kernel reports the switch only when it moves.
++# After boot, read the hall sensor (GPIO 18) and report the keyboard as opened if needed.
++# GPIO_IN_1 (0xA9300C20) holds GPIO 16-42, so bit 2 of the value is the sensor (1 = open).
++n=0
++while [ "$(getprop dev.bootcomplete)" != 1 ]; do
++  n=$((n+1)); [ $n -gt 150 ] && exit 0
++  busybox sleep 2
++done
++dev=$(busybox awk '/^N:/{f=/gpio-slide-detect/} f&&/^H:/{if(match($0,/event[0-9]+/))print substr($0,RSTART,RLENGTH)}' /proc/bus/input/devices)
++[ -n "$dev" ] || exit 0
++v=$(busybox devmem 0xA9300C20 32)
++case "$v" in
++  0x*[4-7C-Fc-f])
++    for s in 1 0; do
++      sendevent /dev/input/$dev 5 0 $s
++      sendevent /dev/input/$dev 0 0 0
++    done
++    log -t slide "gpio=$v open" ;;
++  *) log -t slide "gpio=$v closed" ;;
++esac
+diff --git a/files/init.elini.rc b/files/init.elini.rc
+index df6cd4b..2e93f7c 100644
+--- a/files/init.elini.rc
++++ b/files/init.elini.rc
+@@ -214,6 +214,7 @@ service cnd /system/bin/cnd
+     socket cne stream 660 root radio
+ 
+ service qmuxd /system/bin/qmuxd 
++    disabled
+ 
+ ## LGE_CHANGE_S myungwon.kim 20101231 Compass Authorization Change
+ service ami304d /system/bin/ami304d
+@@ -226,9 +227,7 @@ service ami304d /system/bin/ami304d
+ service port-bridge /system/bin/port-bridge /dev/smd0 /dev/ttyGS0
+ 	disabled
+ 
+-on property:init.svc.bootlogo=stopped
+-on property:init.svc.bootanim=stopped
+-	start port-bridge
++# port-bridge trigger removed: an "on" section without commands crashes this init
+ 
+ # LGE_CHANGE_S,<register WLAN services>
+ service wpa_supplicant /system/bin/wpa_supplicant -Dwext -iwlan0 -c/data/misc/wifi/wpa_supplicant.conf #-dd
+@@ -276,6 +275,7 @@ service wiperiface /system/bin/wiperiface
+     user location
+     group qcom_oncrpc
+     oneshot
++    disabled
+ 
+ #service ckpd /system/bin/CKPD-daemon
+ #    onrestart /system/bin/log -t RIL-CKPD -p w "CKPD daemon restarted"
+diff --git a/overlay/frameworks/base/core/res/res/values/config.xml b/overlay/frameworks/base/core/res/res/values/config.xml
+index ad290f7..9eb3cce 100644
+--- a/overlay/frameworks/base/core/res/res/values/config.xml
++++ b/overlay/frameworks/base/core/res/res/values/config.xml
+@@ -78,7 +78,7 @@
+ 
+     <bool name="config_unplugTurnsOnScreen">true</bool>
+ 
+-    <string name="default_wallpaper_component">com.android.wallpaper/.nexus.NexusWallpaper</string>
++    <string name="default_wallpaper_component">@null</string>
+ 
+     <bool name="config_automatic_brightness_available">false</bool>
+ 

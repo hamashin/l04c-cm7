@@ -1,0 +1,98 @@
+diff --git a/overlay/common/packages/apps/ADWLauncher/res/xml/default_workspace.xml b/overlay/common/packages/apps/ADWLauncher/res/xml/default_workspace.xml
+index d60d25f..7230061 100644
+--- a/overlay/common/packages/apps/ADWLauncher/res/xml/default_workspace.xml
++++ b/overlay/common/packages/apps/ADWLauncher/res/xml/default_workspace.xml
+@@ -26,8 +26,8 @@
+         launcher:container="-700" />
+     <!-- LAB -->
+     <favorite
+-        launcher:packageName="com.android.contacts"
+-        launcher:className="com.android.contacts.DialtactsActivity"
++        launcher:packageName="jackpal.androidterm2"
++        launcher:className="jackpal.androidterm2.Term"
+         launcher:screen="-1"
+         launcher:x="-1"
+         launcher:y="-1"
+@@ -73,8 +73,8 @@
+         launcher:spanY="1" />
+ 
+     <favorite
+-        launcher:packageName="com.android.mms"
+-        launcher:className="com.android.mms.ui.ConversationList"
++        launcher:packageName="com.android.settings"
++        launcher:className="com.android.settings.Settings"
+         launcher:screen="2"
+         launcher:x="0"
+         launcher:y="3" />
+diff --git a/products/AndroidProducts.mk b/products/AndroidProducts.mk
+index d8725a9..8759f0c 100644
+--- a/products/AndroidProducts.mk
++++ b/products/AndroidProducts.mk
+@@ -1,4 +1,5 @@
+ PRODUCT_MAKEFILES := \
++    $(LOCAL_DIR)/cyanogen_elini.mk \
+     $(LOCAL_DIR)/cyanogen_ace.mk \
+     $(LOCAL_DIR)/cyanogen_anzu.mk \
+     $(LOCAL_DIR)/cyanogen_blade.mk \
+diff --git a/products/common.mk b/products/common.mk
+index 17e0b2c..dbe593b 100644
+--- a/products/common.mk
++++ b/products/common.mk
+@@ -87,7 +87,6 @@ PRODUCT_COPY_FILES += \
+ #    vendor/cyanogen/prebuilt/common/etc/init.d/10apps2sd:system/etc/init.d/10apps2sd
+ 
+ PRODUCT_COPY_FILES +=  \
+-    vendor/cyanogen/proprietary/RomManager.apk:system/app/RomManager.apk \
+ 
+ # Enable SIP+VoIP on all targets
+ PRODUCT_COPY_FILES += \
+diff --git a/products/cyanogen_elini.mk b/products/cyanogen_elini.mk
+new file mode 100644
+index 0000000..59aaaa0
+--- /dev/null
++++ b/products/cyanogen_elini.mk
+@@ -0,0 +1,44 @@
++# Japanese by default. No GSM stuff: Wi-Fi only build
++PRODUCT_LOCALES := ja_JP
++
++# Inherit device configuration for elini.
++$(call inherit-product, device/lge/elini/elini.mk)
++
++# Inherit some common cyanogenmod stuff.
++$(call inherit-product, vendor/cyanogen/products/common_full_no_themes.mk)
++
++# Include FM-Radio stuff
++
++PRODUCT_NAME := cyanogen_elini
++PRODUCT_BRAND := lge
++PRODUCT_DEVICE := elini
++PRODUCT_MODEL := L-04C
++PRODUCT_MANUFACTURER := LGE
++
++PRODUCT_BUILD_PROP_OVERRIDES += \
++    BUILD_ID=GRJ22 \
++    PRIVATE_BUILD_DESC="elini-user 2.2.2 FRG83G eng.user.20110215.121815 release-keys" \
++    BUILD_FINGERPRINT=LGE/elini/elini/elini:2.2.2/FRG83G/eng.user.20110215.121815:user/release-keys
++
++# Release name and versioning
++PRODUCT_RELEASE_NAME := OptimusChat
++PRODUCT_VERSION_DEVICE_SPECIFIC :=
++-include vendor/cyanogen/products/common_versions.mk
++
++PRODUCT_COPY_FILES +=  \
++    vendor/cyanogen/prebuilt/mdpi/media/bootanimation.zip:system/media/bootanimation.zip
++
++# SSH server / client (dropbear)
++PRODUCT_PACKAGES += dropbear dropbearkey ssh scp
++DISABLE_DEXPREOPT := true
++PRODUCT_COPY_FILES += \
++    device/lge/elini/files/etc/init.d/90sshd:system/etc/init.d/90sshd \
++    device/lge/elini/files/etc/init.d/91clock:system/etc/init.d/91clock \
++    device/lge/elini/files/etc/init.d/92slide:system/etc/init.d/92slide \
++    device/lge/elini/files/etc/slidesync:system/bin/slidesync \
++    device/lge/elini/files/etc/clocksync:system/bin/clocksync
++
++PRODUCT_PROPERTY_OVERRIDES += \
++    persist.sys.timezone=Asia/Tokyo \
++    ro.radio.noril=yes \
++    keyguard.no_require_sim=true

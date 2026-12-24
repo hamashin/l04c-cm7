@@ -1,0 +1,525 @@
+diff --git a/Android.mk b/Android.mk
+index 18362b8..1636f8c 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -10,6 +10,8 @@ LOCAL_PACKAGE_NAME := OpenWnn
+ LOCAL_JNI_SHARED_LIBRARIES := \
+ 	 libWnnEngDic libWnnJpnDic libwnndict
+ 
++
++# keyboard images exist only as hdpi; without this they are dropped from an mdpi build
+ LOCAL_AAPT_FLAGS += -c hdpi
+ 
+ include $(BUILD_PACKAGE)
+diff --git a/libs/libwnnDictionary/Android.mk b/libs/libwnnDictionary/Android.mk
+index b7b88b2..b77ec1f 100644
+--- a/libs/libwnnDictionary/Android.mk
++++ b/libs/libwnnDictionary/Android.mk
+@@ -30,4 +30,5 @@ LOCAL_C_INCLUDES += \
+ LOCAL_CFLAGS += \
+ 	 -O
+ 
++LOCAL_PRELINK_MODULE := false
+ include $(BUILD_SHARED_LIBRARY)
+diff --git a/libs/libwnnEngDic/Android.mk b/libs/libwnnEngDic/Android.mk
+index 85d452a..e4778e4 100644
+--- a/libs/libwnnEngDic/Android.mk
++++ b/libs/libwnnEngDic/Android.mk
+@@ -20,4 +20,5 @@ LOCAL_C_INCLUDES += \
+ LOCAL_CFLAGS += \
+ 	-O
+ 
++LOCAL_PRELINK_MODULE := false
+ include $(BUILD_SHARED_LIBRARY)
+diff --git a/libs/libwnnJpnDic/Android.mk b/libs/libwnnJpnDic/Android.mk
+index 0ba69c6..bf6d7a5 100644
+--- a/libs/libwnnJpnDic/Android.mk
++++ b/libs/libwnnJpnDic/Android.mk
+@@ -20,4 +20,5 @@ LOCAL_C_INCLUDES += \
+ LOCAL_CFLAGS += \
+ 	-O
+ 
++LOCAL_PRELINK_MODULE := false
+ include $(BUILD_SHARED_LIBRARY)
+diff --git a/res/layout/keyboard_default_main.xml b/res/layout/keyboard_default_main.xml
+index c01e02c..6c606de 100644
+--- a/res/layout/keyboard_default_main.xml
++++ b/res/layout/keyboard_default_main.xml
+@@ -20,5 +20,5 @@
+         android:orientation="vertical"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:requiresFadingEdge="vertical"
++        
+         android:fadingEdgeLength="5dip"/>
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index e129d73..f940709 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -18,7 +18,7 @@
+ <resources>
+     <style name="WnnKeyboardView" parent="@android:style/Widget.KeyboardView">
+     </style>
+-    <style name="Dialog" parent="android:style/Theme.Holo.Light.Dialog">
++    <style name="Dialog" parent="android:style/Theme.Dialog">
+         <item name="android:windowNoTitle">true</item>
+     </style>
+ </resources>
+diff --git a/src/jp/co/omronsoft/openwnn/DefaultSoftKeyboard.java b/src/jp/co/omronsoft/openwnn/DefaultSoftKeyboard.java
+index 096460b..0802642 100644
+--- a/src/jp/co/omronsoft/openwnn/DefaultSoftKeyboard.java
++++ b/src/jp/co/omronsoft/openwnn/DefaultSoftKeyboard.java
+@@ -618,7 +618,8 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
+         mMainView = (BaseInputView) parent.getLayoutInflater().inflate(R.layout.keyboard_default_main, null);
+         mSubView = (ViewGroup) parent.getLayoutInflater().inflate(R.layout.keyboard_default_sub, null);
+ 
+-        if (!mHardKeyboardHidden) {
++        /* L-04C: landscape means that the slide keyboard is used, so do not cover the screen */
++        if (!mHardKeyboardHidden || (mDisplayMode == LANDSCAPE)) {
+             if (!mEnableHardware12Keyboard) {
+                 mMainView.addView(mSubView);
+             }
+diff --git a/src/jp/co/omronsoft/openwnn/JAJP/DefaultSoftKeyboardJAJP.java b/src/jp/co/omronsoft/openwnn/JAJP/DefaultSoftKeyboardJAJP.java
+index e3e6cc4..b7ae418 100644
+--- a/src/jp/co/omronsoft/openwnn/JAJP/DefaultSoftKeyboardJAJP.java
++++ b/src/jp/co/omronsoft/openwnn/JAJP/DefaultSoftKeyboardJAJP.java
+@@ -447,10 +447,71 @@ public class DefaultSoftKeyboardJAJP extends DefaultSoftKeyboard {
+ 
+         View view = super.initView(parent, width, height);
+         changeKeyboard(mKeyboard[mCurrentLanguage][mDisplayMode][mCurrentKeyboardType][mShiftOn][mCurrentKeyMode][0]);
++        mKeyboardView.setOnFlickListener(mFlickListener);
+         
+         return view;
+      }
+ 
++    /** Flick input of the 12-key keyboard */
++    private final KeyboardView.OnFlickListener mFlickListener = new KeyboardView.OnFlickListener() {
++        public String[] getFlickTable(int primaryCode) {
++            if (mDisableKeyInput || (mCurrentKeyboardType != KEYBOARD_12KEY)
++                || (mInputType == INPUT_TYPE_INSTANT)
++                || (primaryCode > KEYCODE_JP12_1) || (primaryCode < KEYCODE_JP12_SHARP)) {
++                return null;
++            }
++            String[][] cycleTable = getCycleTable();
++            if (cycleTable == null) {
++                return null;
++            }
++            String[] keys = cycleTable[getTableIndex(primaryCode)];
++            String[] table = new String[5];
++
++            switch (mCurrentKeyMode) {
++            case KEYMODE_JA_FULL_HIRAGANA:
++            case KEYMODE_JA_FULL_KATAKANA:
++            case KEYMODE_JA_HALF_KATAKANA:
++                boolean half = (mCurrentKeyMode == KEYMODE_JA_HALF_KATAKANA);
++                if (primaryCode == KEYCODE_JP12_8) {
++                    /* ya, yu, yo and brackets */
++                    return new String[] {keys[0], half ? "\uff62" : "\u300c", keys[1],
++                                         half ? "\uff63" : "\u300d", keys[2]};
++                } else if (primaryCode == KEYCODE_JP12_0) {
++                    /* wa, wo, n, long vowel mark, small wa */
++                    return half ? new String[] {keys[0], keys[1], keys[2], keys[3], null}
++                                : new String[] {keys[0], keys[1], keys[2], keys[4], keys[3]};
++                }
++                System.arraycopy(keys, 0, table, 0, 5);
++                break;
++
++            default:
++                /* alphabet: characters before the upper case letters */
++                for (int i = 0; i < table.length && i < keys.length; i++) {
++                    if (Character.isUpperCase(keys[i].charAt(0))) {
++                        break;
++                    }
++                    table[i] = keys[i];
++                }
++                break;
++            }
++            return table;
++        }
++
++        public void onFlick(int primaryCode, String character) {
++            if (mDisableKeyInput) {
++                return;
++            }
++            /* always start a new character */
++            mWnn.onEvent(new OpenWnnEvent(OpenWnnEvent.TOUCH_OTHER_KEY));
++            if ((mCurrentKeyMode == KEYMODE_JA_HALF_ALPHABET) && (primaryCode == KEYCODE_JP12_SHARP)) {
++                commitText();
++            }
++            mWnn.onEvent(new OpenWnnEvent(OpenWnnEvent.TOGGLE_CHAR, new String[] {character}));
++            mCurrentCycleTable = getCycleTable()[getTableIndex(primaryCode)];
++            mPrevInputKeyCode = 0;
++        }
++    };
++
+     /** @see jp.co.omronsoft.openwnn.DefaultSoftKeyboard#changeKeyboard */
+     @Override protected boolean changeKeyboard(Keyboard keyboard) {
+         if (keyboard != null) {
+diff --git a/src/jp/co/omronsoft/openwnn/KeyboardView.java b/src/jp/co/omronsoft/openwnn/KeyboardView.java
+index ebacaea..6c59167 100644
+--- a/src/jp/co/omronsoft/openwnn/KeyboardView.java
++++ b/src/jp/co/omronsoft/openwnn/KeyboardView.java
+@@ -211,6 +211,75 @@ public class KeyboardView extends View implements View.OnClickListener {
+     private Key mInvalidatedKey;
+     private Rect mClipRegion = new Rect(0, 0, 0, 0);
+     private boolean mPossiblePoly;
++    /** Listener for flick input (press a key, slide the finger, release) */
++    public interface OnFlickListener {
++        /**
++         * Get the characters of a key.
++         * @param primaryCode  The key code
++         * @return  { center, left, up, right, down }; {@code null} if the key has no flick input.
++         *          An element is {@code null} if nothing is assigned to the direction.
++         */
++        String[] getFlickTable(int primaryCode);
++
++        /** Called when a character is selected by flick */
++        void onFlick(int primaryCode, String character);
++    }
++
++    /** Distance to detect flick (dip) */
++    private static final int FLICK_THRESHOLD = 16;
++
++    private OnFlickListener mFlickListener;
++    private String[] mFlickTable;
++    private int mFlickDirection;
++    private int mFlickThreshold;
++
++    /** Set the listener for flick input */
++    public void setOnFlickListener(OnFlickListener listener) {
++        mFlickListener = listener;
++        mFlickThreshold = (int)(FLICK_THRESHOLD * getResources().getDisplayMetrics().density);
++    }
++
++    /** 0:center, 1:left, 2:up, 3:right, 4:down */
++    private int getFlickDirection(int x, int y) {
++        int dx = x - mStartX;
++        int dy = y - mStartY;
++        int direction;
++        if (Math.max(Math.abs(dx), Math.abs(dy)) < mFlickThreshold) {
++            direction = 0;
++        } else if (Math.abs(dx) > Math.abs(dy)) {
++            direction = (dx < 0) ? 1 : 3;
++        } else {
++            direction = (dy < 0) ? 2 : 4;
++        }
++        return (mFlickTable[direction] == null) ? 0 : direction;
++    }
++
++    /** Handle move and release of a key with flick input */
++    private void onFlickEvent(int action, int x, int y, long eventTime) {
++        int direction = getFlickDirection(x, y);
++        if (action == MotionEvent.ACTION_MOVE) {
++            if (direction != mFlickDirection) {
++                mFlickDirection = direction;
++                mHandler.removeMessages(MSG_LONGPRESS);
++                if (mShowPreview && isParentPreviewEnabled()) {
++                    mHandler.removeMessages(MSG_SHOW_PREVIEW);
++                    showKey(mDownKey);
++                }
++            }
++        } else {
++            String[] table = mFlickTable;
++            mFlickTable = null;
++            mFlickDirection = 0;
++            removeMessages();
++            showPreview(NOT_A_KEY);
++            if (direction == 0) {
++                detectAndSendKey(mDownKey, mStartX, mStartY, eventTime);
++            } else {
++                mFlickListener.onFlick(mKeys[mDownKey].codes[0], table[direction]);
++            }
++        }
++    }
++
+     private SwipeTracker mSwipeTracker = new SwipeTracker();
+     private int mSwipeThreshold;
+     private boolean mDisambiguateSwipe;
+@@ -930,7 +999,13 @@ public class KeyboardView extends View implements View.OnClickListener {
+ 
+         mPreviewText.setBackgroundDrawable(getContext().getResources().getDrawable(R.drawable.keyboard_key_feedback));
+ 
+-        if (key.icon != null) {
++        if ((mFlickTable != null) && (mFlickDirection != 0) && (keyIndex == mDownKey)) {
++            mPreviewText.setCompoundDrawables(null, null, null, null);
++            mPreviewText.setText(mFlickTable[mFlickDirection]);
++            mPreviewText.setTextSize(TypedValue.COMPLEX_UNIT_PX, mPreviewTextSizeLarge);
++            mPreviewText.setTypeface(Typeface.DEFAULT);
++            mPreviewText.setPadding(0, 0, 0, 10);
++        } else if (key.icon != null) {
+             mPreviewText.setCompoundDrawables(null, null, null,
+                     key.iconPreview != null ? key.iconPreview : key.icon);
+             mPreviewText.setText(null);
+@@ -1194,7 +1269,13 @@ public class KeyboardView extends View implements View.OnClickListener {
+             return true;
+         }
+ 
+-        if (mGestureDetector.onTouchEvent(me)) {
++        if (action == MotionEvent.ACTION_DOWN) {
++            mFlickDirection = 0;
++            mFlickTable = ((mFlickListener != null) && (keyIndex != NOT_A_KEY))
++                ? mFlickListener.getFlickTable(mKeys[keyIndex].codes[0]) : null;
++        }
++
++        if ((mFlickTable == null) && mGestureDetector.onTouchEvent(me)) {
+             showPreview(NOT_A_KEY);
+             mHandler.removeMessages(MSG_REPEAT);
+             mHandler.removeMessages(MSG_LONGPRESS);
+@@ -1205,6 +1286,12 @@ public class KeyboardView extends View implements View.OnClickListener {
+             return true;
+         }
+ 
++        if ((mFlickTable != null)
++            && ((action == MotionEvent.ACTION_MOVE) || (action == MotionEvent.ACTION_UP))) {
++            onFlickEvent(action, touchX, touchY, eventTime);
++            return true;
++        }
++
+         switch (action) {
+             case MotionEvent.ACTION_DOWN:
+                 mAbortKey = false;
+diff --git a/src/jp/co/omronsoft/openwnn/OpenWnn.java b/src/jp/co/omronsoft/openwnn/OpenWnn.java
+index 12ca226..bcc71cf 100644
+--- a/src/jp/co/omronsoft/openwnn/OpenWnn.java
++++ b/src/jp/co/omronsoft/openwnn/OpenWnn.java
+@@ -376,13 +376,13 @@ public class OpenWnn extends InputMethodService {
+         case KeyEvent.KEYCODE_MEDIA_STOP:
+         case KeyEvent.KEYCODE_MUTE:
+         case KeyEvent.KEYCODE_HEADSETHOOK:
+-        case KeyEvent.KEYCODE_VOLUME_MUTE:
+-        case KeyEvent.KEYCODE_MEDIA_CLOSE:
+-        case KeyEvent.KEYCODE_MEDIA_EJECT:
+-        case KeyEvent.KEYCODE_MEDIA_PAUSE:
+-        case KeyEvent.KEYCODE_MEDIA_PLAY:
+-        case KeyEvent.KEYCODE_MEDIA_RECORD:
+-        case KeyEvent.KEYCODE_MANNER_MODE:
++        case 164:
++        case 128:
++        case 129:
++        case 127:
++        case 126:
++        case 130:
++        case 205:
+             result = true;
+             break;
+ 
+@@ -403,17 +403,17 @@ public class OpenWnn extends InputMethodService {
+     protected boolean isTenKeyCode(int keyCode) {
+         boolean result = false;
+         switch (keyCode) {
+-        case KeyEvent.KEYCODE_NUMPAD_0:
+-        case KeyEvent.KEYCODE_NUMPAD_1:
+-        case KeyEvent.KEYCODE_NUMPAD_2:
+-        case KeyEvent.KEYCODE_NUMPAD_3:
+-        case KeyEvent.KEYCODE_NUMPAD_4:
+-        case KeyEvent.KEYCODE_NUMPAD_5:
+-        case KeyEvent.KEYCODE_NUMPAD_6:
+-        case KeyEvent.KEYCODE_NUMPAD_7:
+-        case KeyEvent.KEYCODE_NUMPAD_8:
+-        case KeyEvent.KEYCODE_NUMPAD_9:
+-        case KeyEvent.KEYCODE_NUMPAD_DOT:
++        case 144:
++        case 145:
++        case 146:
++        case 147:
++        case 148:
++        case 149:
++        case 150:
++        case 151:
++        case 152:
++        case 153:
++        case 158:
+             result = true;
+             break;
+ 
+diff --git a/src/jp/co/omronsoft/openwnn/OpenWnnEN.java b/src/jp/co/omronsoft/openwnn/OpenWnnEN.java
+index 0b9ae15..518b7c7 100644
+--- a/src/jp/co/omronsoft/openwnn/OpenWnnEN.java
++++ b/src/jp/co/omronsoft/openwnn/OpenWnnEN.java
+@@ -536,7 +536,7 @@ public class OpenWnnEN extends OpenWnn {
+             ret = processKeyEvent(ev.keyEvent);
+             if (!ret) {
+             	int code = keyEvent.getKeyCode();
+-            	if (code == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) {
++            	if (code == KeyEvent.KEYCODE_ENTER || keyCode == 160) {
+                     sendKeyChar('\n');
+             	} else {
+                     mInputConnection.sendKeyEvent(keyEvent);
+@@ -720,7 +720,7 @@ public class OpenWnnEN extends OpenWnn {
+                 return true;
+ 
+             case KeyEvent.KEYCODE_ENTER:
+-            case KeyEvent.KEYCODE_NUMPAD_ENTER:
++            case 160:
+             case KeyEvent.KEYCODE_DPAD_CENTER:
+                 commitText(1);
+                 mComposingText.clear();
+@@ -748,7 +748,7 @@ public class OpenWnnEN extends OpenWnn {
+                 switch (key) {
+                 case KeyEvent.KEYCODE_DPAD_CENTER:
+                 case KeyEvent.KEYCODE_ENTER:
+-                case KeyEvent.KEYCODE_NUMPAD_ENTER:
++                case 160:
+                     if (mEnableAutoHideKeyboard) {
+                         mInputViewManager.closing();
+                         requestHideSelf(0);
+diff --git a/src/jp/co/omronsoft/openwnn/OpenWnnJAJP.java b/src/jp/co/omronsoft/openwnn/OpenWnnJAJP.java
+index cbcc074..9b15a7d 100644
+--- a/src/jp/co/omronsoft/openwnn/OpenWnnJAJP.java
++++ b/src/jp/co/omronsoft/openwnn/OpenWnnJAJP.java
+@@ -835,7 +835,7 @@ public class OpenWnnJAJP extends OpenWnn {
+         }
+ 
+         if (mEngineState.isSymbolList()) {
+-            if (keyEvent != null && keyEvent.isPrintingKey() && isTenKeyCode(keyCode) && !keyEvent.isNumLockOn()) {
++            if (keyEvent != null && keyEvent.isPrintingKey() && isTenKeyCode(keyCode) && !((keyEvent.getMetaState() & 0x200000) != 0)) {
+                 return false;
+             }
+             switch (keyCode) {
+@@ -848,7 +848,7 @@ public class OpenWnnJAJP extends OpenWnn {
+ 
+             case KeyEvent.KEYCODE_DPAD_CENTER:
+             case KeyEvent.KEYCODE_ENTER:
+-            case KeyEvent.KEYCODE_NUMPAD_ENTER:
++            case 160:
+                 if (mCandidatesViewManager.isFocusCandidate()) {
+                     mCandidatesViewManager.selectFocusCandidate();
+                     return true;
+@@ -1167,10 +1167,10 @@ public class OpenWnnJAJP extends OpenWnn {
+ 
+         /* keys which produce a glyph */
+         if (ev.isPrintingKey()) {
+-            if (isTenKeyCode(key) && !ev.isNumLockOn()) {
++            if (isTenKeyCode(key) && !((ev.getMetaState() & 0x200000) != 0)) {
+                 return false;
+             }
+-            if (ev.isCtrlPressed()){
++            if (((ev.getMetaState() & 0x1000) != 0)){
+                 if (key == KeyEvent.KEYCODE_A || key == KeyEvent.KEYCODE_F || key == KeyEvent.KEYCODE_C ||
+                     key == KeyEvent.KEYCODE_V || key == KeyEvent.KEYCODE_X || key == KeyEvent.KEYCODE_Z) {
+                     if (mComposingText.size(ComposingText.LAYER1) < 1) {
+@@ -1269,6 +1269,13 @@ public class OpenWnnJAJP extends OpenWnn {
+             processHardwareKeyboardSpaceKey(ev);
+             return true;
+ 
++        } else if (key == KeyEvent.KEYCODE_SWITCH_CHARSET) {
++            /* "moji" key of the L-04C keyboard */
++            if (ev.getRepeatCount() == 0) {
++                switchJapaneseEnglish();
++            }
++            return true;
++
+         } else if (key == KeyEvent.KEYCODE_SYM) {
+             /* display the symbol list */
+             initCommitInfoForWatchCursor();
+@@ -1358,7 +1365,7 @@ public class OpenWnnJAJP extends OpenWnn {
+ 
+             case KeyEvent.KEYCODE_DPAD_CENTER:
+             case KeyEvent.KEYCODE_ENTER:
+-            case KeyEvent.KEYCODE_NUMPAD_ENTER:
++            case 160:
+                 if (mCandidatesViewManager.isFocusCandidate()) {
+                     mCandidatesViewManager.selectFocusCandidate();
+                     return true;
+@@ -1435,7 +1442,7 @@ public class OpenWnnJAJP extends OpenWnn {
+ 
+                 case KeyEvent.KEYCODE_DPAD_CENTER:
+                 case KeyEvent.KEYCODE_ENTER:
+-                case KeyEvent.KEYCODE_NUMPAD_ENTER:
++                case 160:
+                     if (mCandidatesViewManager.isFocusCandidate()) {
+                         mCandidatesViewManager.selectFocusCandidate();
+                         return true;
+@@ -1467,6 +1474,39 @@ public class OpenWnnJAJP extends OpenWnn {
+         return false;
+     }
+ 
++    /**
++     * Switch between Japanese and English input with the hardware keyboard.
++     */
++    private void switchJapaneseEnglish() {
++        /* change Japanese <-> English mode */
++        mHardAlt = 0;
++        mHardShift = 0;
++        updateMetaKeyStateDisplay();
++
++        SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
++        if (mEngineState.isEnglish()) {
++            /* English mode to Japanese mode */
++            ((DefaultSoftKeyboardJAJP) mInputViewManager).changeKeyMode(DefaultSoftKeyboard.KEYMODE_JA_FULL_HIRAGANA);
++            mConverter = mConverterJAJP;
++
++            mEnableLearning   = pref.getBoolean("opt_enable_learning_ja", true);
++            mEnablePrediction = pref.getBoolean("opt_prediction_ja", true);
++        } else {
++            /* Japanese mode to English mode */
++            ((DefaultSoftKeyboardJAJP) mInputViewManager).changeKeyMode(DefaultSoftKeyboard.KEYMODE_JA_HALF_ALPHABET);
++            mConverter = mConverterEN;
++
++            mEnableLearning   = pref.getBoolean("opt_enable_learning_en", true);
++            mEnablePrediction = pref.getBoolean("opt_prediction_en", false);
++            if (OpenWnn.isXLarge()) {
++                mEnableSpellCorrection = pref.getBoolean("opt_spell_correction_en", false);
++            } else {
++                mEnableSpellCorrection = pref.getBoolean("opt_spell_correction_en", true);
++            }
++        }
++        mCandidatesViewManager.clearCandidates();
++    }
++
+     /**
+      * Handle the space key event from the Hardware keyboard.
+      *
+@@ -1475,33 +1515,7 @@ public class OpenWnnJAJP extends OpenWnn {
+     private void processHardwareKeyboardSpaceKey(KeyEvent ev) {
+         /* H/W space key */
+         if (ev.isShiftPressed()) {
+-            /* change Japanese <-> English mode */
+-            mHardAlt = 0;
+-            mHardShift = 0;
+-            updateMetaKeyStateDisplay();
+-
+-            SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
+-            if (mEngineState.isEnglish()) {
+-                /* English mode to Japanese mode */
+-                ((DefaultSoftKeyboardJAJP) mInputViewManager).changeKeyMode(DefaultSoftKeyboard.KEYMODE_JA_FULL_HIRAGANA);
+-                mConverter = mConverterJAJP;
+-
+-                mEnableLearning   = pref.getBoolean("opt_enable_learning_ja", true);
+-                mEnablePrediction = pref.getBoolean("opt_prediction_ja", true);
+-            } else {
+-                /* Japanese mode to English mode */
+-                ((DefaultSoftKeyboardJAJP) mInputViewManager).changeKeyMode(DefaultSoftKeyboard.KEYMODE_JA_HALF_ALPHABET);
+-                mConverter = mConverterEN;
+-
+-                mEnableLearning   = pref.getBoolean("opt_enable_learning_en", true);
+-                mEnablePrediction = pref.getBoolean("opt_prediction_en", false);
+-                if (OpenWnn.isXLarge()) {
+-                    mEnableSpellCorrection = pref.getBoolean("opt_spell_correction_en", false);
+-                } else {
+-                    mEnableSpellCorrection = pref.getBoolean("opt_spell_correction_en", true);
+-                }
+-            }
+-            mCandidatesViewManager.clearCandidates();
++            switchJapaneseEnglish();
+ 
+         } else if(ev.isAltPressed()){
+             /* display the symbol list (G1 specific. same as KEYCODE_SYM) */
+@@ -1716,7 +1730,7 @@ public class OpenWnnJAJP extends OpenWnn {
+             ret = true;
+             break;
+         case KeyEvent.KEYCODE_ENTER:
+-        case KeyEvent.KEYCODE_NUMPAD_ENTER:
++        case 160:
+         case KeyEvent.KEYCODE_DPAD_UP:
+         case KeyEvent.KEYCODE_DPAD_DOWN:
+         case KeyEvent.KEYCODE_MENU:
+@@ -2897,7 +2911,7 @@ public class OpenWnnJAJP extends OpenWnn {
+                     break;
+ 
+                 case KeyEvent.KEYCODE_DEL:
+-                    int newKeyCode = KeyEvent.KEYCODE_FORWARD_DEL;
++                    int newKeyCode = 112;
+                     int composingTextSize = mComposingText.size(ComposingText.LAYER1);
+                     if (composingTextSize > 0) {
+                         if (mComposingText.getCursor(ComposingText.LAYER1) > (composingTextSize - 1)) {
