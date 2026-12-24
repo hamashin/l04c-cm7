@@ -33,7 +33,7 @@
 - L-04C（**root化済みで、ClockworkMod Recovery 5.0.2.6 が入っていること**）
   - 確認に使った端末は、入手時点で導入済みでした。導入手順はこのリポジトリでは扱いません。
 - microSDHC カード（**32GB以下**、FAT32、空き600MB以上）。256GB のカードは読み取りエラーになりました。
-- adb の入った PC。Windows では LG のUSBドライバーも必要
+- adb の入った PC。Windows では LG のUSBドライバーも必要（[入手先](#ドライバー類の入手先)）
 - Python 3.8 以降（ドライバーの組み込みに使用）
 - 50%以上充電されたバッテリー
 
@@ -196,6 +196,38 @@ adb shell ime set jp.co.omronsoft.openwnn/.OpenWnnJAJP
 ```
 restore_rom("/sdcard/clockworkmod/backup/stock");
 ```
+
+## ドライバー類の入手先
+
+このリポジトリには、ドライバー類を**含めていません**。参考になる場所をまとめます（2026年12月に確認）。
+
+### PC用のUSBドライバー（Windows）
+
+| 参照先 | 内容 |
+|---|---|
+| [LG: Mobile Phone Drivers and Software Downloads](https://www.lg.com/us/support/help-library/lg-mobile-phone-drivers-and-software-downloads--20150179827560) | LG公式（英語）。LG製スマートフォン共通のドライバーの案内 |
+| [ドコモ: L-04C ソフトウェア更新手順（PDF）](https://www.docomo.ne.jp/binary/pdf/support/product_update/l04c/l04c_software.pdf) | USBドライバーの入れ方の説明。PDFに載っているLGの配布ページは、今も使えるか確認できていません |
+
+### 端末側のドライバー（ROM に組み込むファイル）
+
+**元の場所は、純正の L-04C の `/system` の中です。** 手順3の `add_blobs.py` が取り出します。
+
+| 種類 | 純正の端末での場所 |
+|---|---|
+| 画面・3D（Adreno 200） | `/system/lib/egl/`、`/system/lib/hw/gralloc.*.so`、`/system/lib/libgsl.so`、`/system/etc/firmware/yamato_*.fw` |
+| Wi-Fi（Broadcom） | `/system/etc/wl/` |
+| Bluetooth（Broadcom） | `/system/bin/BCM4325D1_004.002.004.0262.0279.hcd` |
+| センサー・ライト | `/system/lib/hw/sensors.elini.so`、`/system/lib/hw/lights.elini.so`、`/system/bin/ami304d` |
+| タッチパネル | `/system/etc/MELFAS_FIRM.bin` |
+| 動画・音声 | `/system/lib/libOmx*.so`、`/system/lib/libmm*.so` など |
+
+全ファイルの一覧は [tools/vendor_files.txt](tools/vendor_files.txt)、確認用のハッシュは [tools/blobs.json](tools/blobs.json) にあります。
+
+| 参照先 | 内容 |
+|---|---|
+| [extract-files.sh](https://github.com/y10g/android_device_lge_elini/blob/21faaafcd0c92867b7846b3720b5070015710f03/extract-files.sh) | y10g さんの取り出しスクリプト。どのファイルが何に使われるかの参考になります |
+| [prebuilt/](https://github.com/y10g/android_device_lge_elini/tree/21faaafcd0c92867b7846b3720b5070015710f03/prebuilt) | 同じリポジトリのビルド済みファイル。カメラ用の `liboemcamera.so` と、カーネルがあります |
+| [elini_kernel](https://github.com/y10g/elini_kernel) | カーネルのソース。タッチパネルやスライド検出など、カーネル側のドライバーが入っています |
 
 ## ビルド
 
